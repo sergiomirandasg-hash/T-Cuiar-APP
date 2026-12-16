@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "AthleteProfile": {
+      "title": "AthleteProfile",
+      "description": "Registered athlete profile for Tá Cuiar Padel Team.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the registered athlete."
+        },
+        "whatsappPhone": {
+          "type": "string",
+          "description": "WhatsApp phone number for game confirmations and updates."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Masculino", "Feminino"],
+          "description": "Athlete gender category."
+        },
+        "position": {
+          "type": "string",
+          "enum": ["Direita", "Esquerda", "Ambos"],
+          "description": "Preferred padel court side."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["Iniciante", "Intermédio", "Avançado"],
+          "description": "Self-assessed playing level."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional email address from Google account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "fullName", "whatsappPhone", "category", "position", "level", "createdAt", "updatedAt"]
+    },
+    "Inscription": {
+      "title": "Inscription",
+      "description": "Player enrolled in Saturday's Missa de Sábado padel event.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Masculino", "Feminino"],
+          "description": "Player category."
+        },
+        "whatsappPhone": {
+          "type": "string",
+          "description": "Optional WhatsApp phone number."
+        },
+        "fixedPartnerId": {
+          "type": "string",
+          "description": "Optional document ID of pre-fixed partner."
+        },
+        "fixedPartnerName": {
+          "type": "string",
+          "description": "Optional name of pre-fixed partner."
+        },
+        "inscribedAtMs": {
+          "type": "integer",
+          "description": "Enrollment epoch milliseconds used to order Top 32 vs Reserves."
+        },
+        "confirmedNotified": {
+          "type": "boolean",
+          "description": "Whether the player was sent a WhatsApp confirmation/status update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "name", "category", "inscribedAtMs", "confirmedNotified", "createdAt", "updatedAt"]
+    },
+    "Winner": {
+      "title": "Winner",
+      "description": "Hall of Fame champion pair entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Event or final title."
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted match date label."
+        },
+        "player1": {
+          "type": "string",
+          "description": "First champion player name."
+        },
+        "player2": {
+          "type": "string",
+          "description": "Second champion player name."
+        },
+        "score": {
+          "type": "string",
+          "description": "Final match score."
+        },
+        "imageUri": {
+          "type": "string",
+          "description": "Optional photo URI."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "title", "date", "player1", "player2", "score", "createdAt", "updatedAt"]
+    },
+    "BotChatMessage": {
+      "title": "BotChatMessage",
+      "description": "Message exchanged with the Padel WhatsApp Chatbot assistant.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "bot"],
+          "description": "Sender role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat message body."
+        },
+        "actionSummary": {
+          "type": "string",
+          "description": "Optional summary of list/confirmation action performed."
+        },
+        "whatsappBroadcastText": {
+          "type": "string",
+          "description": "Optional formatted WhatsApp message ready to share."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "sender", "text", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AthleteProfile" },
+      "description": "Registered athlete profile scoped by user UID."
+    },
+    "/users/{userId}/inscriptions/{inscriptionId}": {
+      "schema": { "$ref": "#/entities/Inscription" },
+      "description": "Saturday game inscriptions owned by the authenticated organizer/user."
+    },
+    "/users/{userId}/winners/{winnerId}": {
+      "schema": { "$ref": "#/entities/Winner" },
+      "description": "Hall of Fame winners managed by the authenticated user."
+    },
+    "/users/{userId}/bot_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/BotChatMessage" },
+      "description": "WhatsApp Chatbot conversation history scoped to the user."
+    }
+  }
+}
