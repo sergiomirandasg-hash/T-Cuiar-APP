@@ -1,0 +1,84 @@
+name: Deploy web app to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'firebase.json'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two live deploys at the same time; the newest one waits.
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deploy settings
+        env:
+          PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          missing=0
+          if [ -z "$PROJECT_ID" ]; then
+            echo "::error::Repository variable FIREBASE_PROJECT_ID is not set (Settings → Secrets and variables → Actions → Variables)."
+            missing=1
+          fi
+          if [ "$HAS_SA" != "true" ]; then
+            echo "::error::Repository secret FIREBASE_SERVICE_ACCOUNT is not set (Settings → Secrets and variables → Actions → Secrets)."
+            missing=1
+          fi
+          exit $missing
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Unit tests
+        working-directory: web
+        run: npm test
+
+      - name: Build
+        working-directory: web
+        # Firebase web config is public client configuration, so it is read from
+        # repository variables. Without VITE_FIREBASE_API_KEY / PROJECT_ID / APP_ID
+        # the site is built in "Modo Local" (data stays in each visitor's browser).
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || vars.FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIRESTORE_DATABASE_ID: ${{ vars.VITE_FIRESTORE_DATABASE_ID || 'ai-studio-android-tcuiarpa-c4cbf169-0d7c-4934-bb08-1c0b8b287f41' }}
+          VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+          VITE_GEMINI_PRIMARY_MODEL: ${{ vars.VITE_GEMINI_PRIMARY_MODEL }}
+          VITE_GEMINI_FALLBACK_MODEL: ${{ vars.VITE_GEMINI_FALLBACK_MODEL }}
+        run: |
+          if [ -z "$VITE_FIREBASE_API_KEY" ] || [ -z "$VITE_FIREBASE_APP_ID" ]; then
+            echo "::warning::Firebase web config variables are not set: building in Modo Local (no shared data with the Android app)."
+          fi
+          npm run build
+
+      # Deploys only Hosting (web/dist, per firebase.json); Firestore rules are untouched.
+      - name: Deploy to Firebase Hosting (live)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live

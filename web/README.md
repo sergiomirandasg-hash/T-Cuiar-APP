@@ -59,11 +59,39 @@ apps → *Add app → Web*. The web app then uses:
 
 ## Deploy
 
-The build is static and relocatable (`base: './'`). The repo's
-`firebase.json` now includes a `hosting` section pointing at `web/dist`:
+The build is static and relocatable (`base: './'`). `firebase.json` has a
+`hosting` section pointing at `web/dist`.
+
+### Automatic (GitHub Actions)
+
+`.github/workflows/deploy-web.yml` runs the tests, builds `web/` and deploys
+to Firebase Hosting (live channel) on every push to `main` that touches the
+web app, or manually from the **Actions** tab (*Run workflow*). It deploys
+Hosting only; Firestore rules are never touched.
+
+One-time setup, in GitHub → **Settings → Secrets and variables → Actions**:
+
+1. **Variable** `FIREBASE_PROJECT_ID` — your Firebase project ID.
+2. **Secret** `FIREBASE_SERVICE_ACCOUNT` — the full JSON key of a service
+   account with the *Firebase Hosting Admin* and *API Keys Viewer* roles
+   (Google Cloud Console → IAM & Admin → Service accounts → Create → Keys →
+   Add key → JSON). Paste it only into GitHub, never into chats or files.
+3. **Variables** for the Firebase web config, so the site shares data with
+   the Android app: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`,
+   `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`,
+   `VITE_FIREBASE_APP_ID` (and optionally `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`,
+   `VITE_FIRESTORE_DATABASE_ID`, `VITE_GEMINI_PRIMARY_MODEL`,
+   `VITE_GEMINI_FALLBACK_MODEL`). These are public client settings, not
+   secrets. Without them the site is built in Modo Local.
+
+The site is then served at `https://<project-id>.web.app`, a domain Firebase
+Auth allows by default.
+
+### Manual
 
 ```bash
-cd web && npm run build && cd .. && firebase deploy --only hosting
+cd web && npm ci && npm run build && cd ..
+firebase deploy --only hosting --project <project-id>
 ```
 
 Any static host (Netlify, Vercel, GitHub Pages, nginx…) works too.
