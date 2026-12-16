@@ -2,14 +2,14 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Obsidian Black & Championship Gold Padel Palette
-val DarkBackground = Color(0xFF0B0B0D)
-val DarkSurface = Color(0xFF131418)
-val DarkCardSurface = Color(0xFF1D1F25)
+// Elegant Sport Padel Palette (Midnight Onyx, Neon Court Green, Electric Teal, Coral)
+val DarkBackground = Color(0xFF0A0F1D)
+val DarkSurface = Color(0xFF161F30)
+val DarkCardSurface = Color(0xFF1E293B)
 
-val PadelLime = Color(0xFFE2B42D) // Championship Gold (primary accent)
-val ElectricTeal = Color(0xFFD1D5DB) // Metallic Silver-Platinum (secondary accent)
-val SoftGray = Color(0xFF9CA3AF)
+val PadelLime = Color(0xFFCCFF00) // Neon Court Ball Green
+val ElectricTeal = Color(0xFF00ECC6)
+val SoftGray = Color(0xFF94A3B8)
 val WarmWhite = Color(0xFFF8FAFC)
 
 val CoralFine = Color(0xFFF43F5E) // Accent Color for penalties / cancellation

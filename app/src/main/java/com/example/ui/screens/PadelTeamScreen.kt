@@ -604,13 +604,17 @@ fun HeaderView(
                 val strokeWidth = 1.dp.toPx()
                 val y = size.height - strokeWidth / 2
                 drawLine(
-                    color = SoftGray.copy(alpha = 0.2f),
+                    color = PadelLime.copy(alpha = 0.3f),
                     start = Offset(0f, y),
                     end = Offset(size.width, y),
                     strokeWidth = strokeWidth
                 )
             }
-            .background(DarkBackground)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(DarkSurface, DarkBackground)
+                )
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(
