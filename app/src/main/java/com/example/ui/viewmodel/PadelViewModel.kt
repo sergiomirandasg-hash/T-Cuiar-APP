@@ -11,6 +11,7 @@ import com.example.data.FirestorePadelRepository
 import com.example.data.Player
 import com.example.data.UiState
 import com.example.data.Winner
+import com.example.data.allocateCourtPairs
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -327,46 +328,14 @@ class PadelViewModel(
         val singleLeftoverFemales = remainingFemales.toList()
         val singleLeftoverMales = remainingMales.toList()
 
-        // Courts 5-8 (Misto Draw: max 8 pairs)
-        val activeMisto = mutableListOf<Pair<Player, Player>>()
-        val waitingMisto = mutableListOf<Pair<Player, Player>>()
-
-        if (mixedList.size >= 8) {
-            activeMisto.addAll(mixedList.take(8))
-            waitingMisto.addAll(mixedList.drop(8))
-        } else {
-            activeMisto.addAll(mixedList)
-            // Keep pre-fixed F+F pairs together on Courts 5-8 or overflow to 1-4
-            while (activeMisto.size < 8 && femPairsPool.isNotEmpty()) {
-                activeMisto.add(femPairsPool.removeAt(0))
-            }
-            while (activeMisto.size < 8 && mascPairsPool.size > 8) {
-                activeMisto.add(mascPairsPool.removeAt(mascPairsPool.lastIndex))
-            }
-            while (activeMisto.size < 8 && mascPairsPool.isNotEmpty() && (mascPairsPool.size + activeMisto.size > 8 || mascPairsPool.size > 8)) {
-                activeMisto.add(mascPairsPool.removeAt(0))
-            }
-        }
-
-        // Courts 1-4 (Masculino Draw: max 8 pairs)
-        val mascDrawPairs = mutableListOf<Pair<Player, Player>>()
-        mascDrawPairs.addAll(mascPairsPool)
-        mascDrawPairs.addAll(femPairsPool)
-
-        while (mascDrawPairs.size < 8 && waitingMisto.isNotEmpty()) {
-            mascDrawPairs.add(waitingMisto.removeAt(0))
-        }
-
-        // If Misto still has empty slots and Masc has pairs, share excess
-        while (activeMisto.size < 8 && mascDrawPairs.size > 8) {
-            activeMisto.add(mascDrawPairs.removeAt(mascDrawPairs.lastIndex))
-        }
-
-        val activeMasc = mascDrawPairs.take(8)
-        val waitingMasc = mascDrawPairs.drop(8)
-
-        mixedPairs.value = activeMisto + waitingMisto
-        masculinePairs.value = activeMasc + waitingMasc
+        // Courts 5-8 (Misto Draw) and Courts 1-4 (Masculino Draw): max 8 playing pairs each
+        val allocation = allocateCourtPairs(
+            mixedPairs = mixedList,
+            malePairs = mascPairsPool,
+            femalePairs = femPairsPool
+        )
+        mixedPairs.value = allocation.misto
+        masculinePairs.value = allocation.masculino
         masculineCourtNumbers.value = listOf(1, 2, 3, 4)
         mixedCourtNumbers.value = listOf(5, 6, 7, 8)
 

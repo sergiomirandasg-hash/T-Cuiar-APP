@@ -4,6 +4,8 @@
 
 # Run and deploy your AI Studio app
 
+> **Web app:** a responsive web version for mobile and desktop lives in [`web/`](web/README.md) — `cd web && npm install && npm run dev`.
+
 This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/c4cbf169-0d7c-4934-bb08-1c0b8b287f41
