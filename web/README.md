@@ -77,11 +77,12 @@ Any static host (Netlify, Vercel, GitHub Pages, nginx…) works too.
   `imageUri` at 500 chars). Pasting an `https://` image link also works.
 - WhatsApp messages open through `wa.me` links (WhatsApp app on phones,
   WhatsApp Web/Desktop on computers) instead of Android share intents.
-- Pair generation fix: with fewer than 8 mixed pairs but more than 8 pairs in
-  total, the Android logic kept moving male pairs from courts 1‑4 to the
-  mixed courts until those were full (the loop condition never changes), e.g.
-  3 mixed + 6 male pairs ended as 8 on courts 5‑8 and 1 on courts 1‑4. The web version only moves pairs
-  when courts 1‑4 would overflow (see `src/lib/pairing.ts` and its tests).
+- Pair generation: with fewer than 8 mixed pairs but more than 8 pairs in
+  total, the original Android logic kept moving male pairs from courts 1‑4 to
+  the mixed courts until those were full (e.g. 3 mixed + 6 male pairs ended as
+  8 on courts 5‑8 and 1 on courts 1‑4). This is fixed in both apps: male pairs
+  only move when courts 1‑4 would overflow (`src/lib/pairing.ts` here,
+  `app/.../data/CourtAllocation.kt` on Android).
 
 ## Project layout
 
